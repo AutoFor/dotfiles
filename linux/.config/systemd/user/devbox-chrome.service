@@ -1,0 +1,17 @@
+# :99 の上で常駐させる Google Chrome(普段使いのプロファイル)。
+# Claude in Chrome 拡張をここで動かし、devbox の claude から `claude --chrome` / `/chrome` でつなぐ。
+# 人が操作するときは devbox-novnc 経由で覗く。
+[Unit]
+Description=:99 の Google Chrome (Claude in Chrome 用)
+Requires=devbox-display.service
+After=devbox-display.service
+
+[Service]
+Environment=DISPLAY=:99
+ExecStart=/usr/bin/google-chrome --no-first-run
+# 窓を閉じても(正常終了でも)上げ直す
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
