@@ -271,6 +271,7 @@ export DISABLE_AUTOUPDATER=1
 
 # claude: メモリ上限 12GB で起動
 # claude -y / claude da: --dangerously-skip-permissions の短縮
+# Claude in Chrome を常に有効化 (--chrome)。サブコマンド時と --chrome/--no-chrome 指定時は付けない
 unalias claude 2>/dev/null || true
 claude() {
   if ! command -v claude >/dev/null 2>&1; then
@@ -280,18 +281,23 @@ claude() {
     echo "  npm install -g @anthropic-ai/claude-code   # 再インストール" >&2
     return 127
   fi
+  local -a chrome=(--chrome)
+  case "$1" in
+    agents|attach|auth|auto-mode|config|doctor|gateway|import|install|logs|mcp|plugin|plugins|purge|project|respawn|rm|sessions|setup-token|stop|kill|review|ultrareview|update|upgrade|-v|--version|-h|--help) chrome=() ;;
+  esac
+  [[ " $* " == *" --chrome "* || " $* " == *" --no-chrome "* ]] && chrome=()
   if [[ "$1" == "-y" || "$1" == "da" ]]; then
     shift
     if command -v systemd-run >/dev/null 2>&1 && systemctl --user is-system-running >/dev/null 2>&1; then
-      command systemd-run --user --scope -p MemoryMax=12G claude --dangerously-skip-permissions "$@"
+      command systemd-run --user --scope -p MemoryMax=12G claude "${chrome[@]}" --dangerously-skip-permissions "$@"
     else
-      command claude --dangerously-skip-permissions "$@"
+      command claude "${chrome[@]}" --dangerously-skip-permissions "$@"
     fi
   else
     if command -v systemd-run >/dev/null 2>&1 && systemctl --user is-system-running >/dev/null 2>&1; then
-      command systemd-run --user --scope -p MemoryMax=12G claude "$@"
+      command systemd-run --user --scope -p MemoryMax=12G claude "${chrome[@]}" "$@"
     else
-      command claude "$@"
+      command claude "${chrome[@]}" "$@"
     fi
   fi
 }
